@@ -14,6 +14,8 @@ export const videoInputSchema = z.object({
     try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password; } catch { return false; }
   }, 'サムネイルにはHTTPS URLまたはサイト内の画像パスを指定してください。'),
   showOnHome: z.boolean().default(false),
+  homePosition: z.enum(['main', 'side_top', 'side_bottom']).nullable().default(null),
+  introPosition: z.enum(['main', 'side_top', 'side_bottom']).nullable().default(null),
   sortOrder: z.number().int().min(0).max(99999).default(0),
   status: z.enum(['draft', 'published']).default('draft'),
 }).refine((input) => input.category !== 'related' || input.channelName.length > 0, { path: ['channelName'], message: '関連動画には投稿元のチャンネル名を入力してください。' });

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
 import { AsyncButton } from '@/components/ui/AsyncButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { videoCategories, type Video } from '@/lib/videos/types';
+import { videoCategories, videoPositions, type Video, type VideoPosition } from '@/lib/videos/types';
 import { videoInputSchema, type VideoEditorInput } from '@/lib/videos/validation';
 import { formatVideoDuration, youtubeWatchUrl } from '@/lib/videos/youtube';
 import './video-editor.css';
@@ -12,7 +12,7 @@ import './video-editor.css';
 export function VideoEditor({ video }: { video?: Video }) {
   const router = useRouter();
   const busy = useRef(false);
-  const [form, setForm] = useState<VideoEditorInput>({ title: video?.title ?? '', description: video?.description ?? '', youtubeUrl: video ? youtubeWatchUrl(video.youtubeId) : '', category: video?.category ?? 'beginner', channelName: video?.channelName ?? '', durationSeconds: video?.durationSeconds ?? null, thumbnailUrl: video?.thumbnailUrl ?? '', showOnHome: video?.showOnHome ?? false, sortOrder: video?.sortOrder ?? 0, status: video?.status ?? 'draft' });
+  const [form, setForm] = useState<VideoEditorInput>({ title: video?.title ?? '', description: video?.description ?? '', youtubeUrl: video ? youtubeWatchUrl(video.youtubeId) : '', category: video?.category ?? 'beginner', channelName: video?.channelName ?? '', durationSeconds: video?.durationSeconds ?? null, thumbnailUrl: video?.thumbnailUrl ?? '', showOnHome: video?.showOnHome ?? false, homePosition: video?.homePosition ?? null, introPosition: video?.introPosition ?? null, sortOrder: video?.sortOrder ?? 0, status: video?.status ?? 'draft' });
   const [duration, setDuration] = useState(formatVideoDuration(form.durationSeconds) ?? '');
   const [saving, setSaving] = useState(false), [deleting, setDeleting] = useState(false), [confirmOpen, setConfirmOpen] = useState(false);
   const [error, setError] = useState(''), [saved, setSaved] = useState(false);
@@ -58,7 +58,10 @@ export function VideoEditor({ video }: { video?: Video }) {
       <label className="field"><span>表示順（小さい順）</span><input type="number" required min={0} max={99999} value={form.sortOrder} onChange={(e) => change('sortOrder', Number(e.target.value))} /></label>
     </div>
     <label className="field"><span>独自サムネイルのURL（任意）</span><input placeholder="空欄の場合はYouTubeのサムネイルを使用" value={form.thumbnailUrl} onChange={(e) => change('thumbnailUrl', e.target.value)} /></label>
-    <label className="video-editor-check"><input type="checkbox" checked={form.showOnHome} onChange={(e) => change('showOnHome', e.target.checked)} />TOPに掲載する（公開動画の先頭から最大3本）</label>
+    <div className="video-editor-columns">
+      {([{ field: 'homePosition', label: 'TOPの掲載位置' }, { field: 'introPosition', label: '動画ページ「はじめての方へ」の掲載位置' }] as const).map(({ field, label }) => <label className="field" key={field}><span>{label}</span><select aria-label={label} value={form[field] ?? ''} onChange={(e) => change(field, (e.target.value || null) as VideoPosition | null)}><option value="">掲載しない</option>{videoPositions.map((position) => <option key={position.value} value={position.value}>{position.label}</option>)}</select></label>)}
+    </div>
+    <p>それぞれ最大3本を固定表示します。左メインが未指定の場合は、右上・右下の順に繰り上げて左に表示します。公開して保存すると、同じ位置の公開動画を差し替えます。下書きの保存では、現在の公開動画は変わりません。「掲載しない」の動画もカテゴリ一覧には表示されます。</p>
     <label className="field"><span>公開状態</span><select value={form.status} onChange={(e) => change('status', e.target.value as Video['status'])}><option value="draft">下書き</option><option value="published">公開する</option></select></label>
     {error ? <p className="form-error" role="alert">{error}</p> : null}{saved ? <p role="status">保存しました。</p> : null}
     <div className="form-actions"><AsyncButton className="button button-primary" type="submit" pending={saving} pendingLabel="保存中…" disabled={deleting}>保存する</AsyncButton><Link className="button button-dark" href="/admin/videos">一覧に戻る</Link>{video ? <AsyncButton className="button button-danger" type="button" disabled={saving} pending={deleting} onClick={() => setConfirmOpen(true)}>削除する</AsyncButton> : null}</div>

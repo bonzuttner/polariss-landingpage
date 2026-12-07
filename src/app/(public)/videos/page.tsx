@@ -15,6 +15,6 @@ export default async function VideosPage({ searchParams }: { searchParams: Promi
     <nav className={styles.breadcrumb} aria-label="パンくず"><Link href="/">ホーム</Link><span aria-hidden="true">›</span><span>動画でわかるPOLARISS</span></nav>
     <h1 className={styles.pageTitle}>動画でわかるPOLARISS</h1>
     <p className={styles.intro}>はじめての方も、ご利用中の方も。知りたいことから選べます。</p>
-    <VideoLibrary key={`${filter}:${selectedId ?? ''}`} videos={videos} filter={filter} initialVideoId={selectedId} />
+    <VideoLibrary key={`${filter}:${selectedId ?? ''}`} videos={videos} filter={filter} />
   </div>;
 }

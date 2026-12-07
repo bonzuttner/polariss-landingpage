@@ -7,6 +7,21 @@ export const videoCategories = [
 ] as const;
 export type VideoCategory = (typeof videoCategories)[number]['value'];
 export type VideoFilter = 'all' | VideoCategory;
+export const videoPositions = [
+  { value: 'main', label: '左メイン' },
+  { value: 'side_top', label: '右上' },
+  { value: 'side_bottom', label: '右下' },
+] as const;
+export type VideoPosition = (typeof videoPositions)[number]['value'];
+export function positionLabel(position: VideoPosition | null) {
+  return videoPositions.find((item) => item.value === position)?.label ?? '掲載しない';
+}
+export function featuredVideos(videos: Video[], field: 'homePosition' | 'introPosition') {
+  return videoPositions.flatMap(({ value }) => {
+    const video = videos.find((item) => item[field] === value);
+    return video ? [video] : [];
+  });
+}
 export interface Video {
   id: string;
   title: string;
@@ -17,6 +32,8 @@ export interface Video {
   durationSeconds: number | null;
   thumbnailUrl: string;
   showOnHome: boolean;
+  homePosition: VideoPosition | null;
+  introPosition: VideoPosition | null;
   sortOrder: number;
   status: 'draft' | 'published';
   updatedAt: string;

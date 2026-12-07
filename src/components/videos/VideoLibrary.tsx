@@ -2,22 +2,23 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-import { categoryLabel, videoCategories, type Video, type VideoFilter } from '@/lib/videos/types';
+import { categoryLabel, featuredVideos, videoCategories, type Video, type VideoFilter } from '@/lib/videos/types';
 import { youtubeWatchUrl } from '@/lib/videos/youtube';
-import { BeginnerCarousel } from './BeginnerCarousel';
+import { FeaturedVideos } from './FeaturedVideos';
 import { VideoPlayer } from './VideoPlayer';
 import styles from './videos.module.css';
 
-export function VideoLibrary({ videos, filter, initialVideoId }: { videos: Video[]; filter: VideoFilter; initialVideoId?: string }) {
+export function VideoLibrary({ videos, filter }: { videos: Video[]; filter: VideoFilter }) {
   const [playingId, setPlayingId] = useState<string | null>(null);
-  const beginners = filter === 'all' || filter === 'beginner' ? videos.filter((video) => video.category === 'beginner') : [];
-  const listed = videos.filter((video) => filter === 'all' ? video.category !== 'beginner' : video.category === filter && filter !== 'beginner');
-  const empty = filter === 'all' ? videos.length === 0 : !videos.some((video) => video.category === filter);
+  const featured = filter === 'all' || filter === 'beginner' ? featuredVideos(videos, 'introPosition') : [];
+  const featuredIds = new Set(featured.map((video) => video.id));
+  const listed = videos.filter((video) => !featuredIds.has(video.id) && (filter === 'all' || video.category === filter));
+  const empty = featured.length === 0 && listed.length === 0;
   return <>
     <nav className={styles.filters} aria-label="動画カテゴリ">
       {[{ value: 'all', label: 'すべて' }, ...videoCategories].map((item) => <Link href={item.value === 'all' ? '/videos' : `/videos?category=${item.value}`} key={item.value} scroll={false} aria-current={filter === item.value ? 'page' : undefined}>{item.label}</Link>)}
     </nav>
-    {beginners.length ? <BeginnerCarousel videos={beginners} initialVideoId={initialVideoId} playingId={playingId} onPlay={setPlayingId} /> : null}
+    {featured.length ? <section className={styles.beginner} aria-labelledby="beginner-videos-title"><div className={styles.sectionHeading}><div><h2 id="beginner-videos-title">はじめての方へ</h2><p>まず見ておきたい動画</p></div></div><FeaturedVideos videos={featured} playingId={playingId} onPlay={setPlayingId} /></section> : null}
     {listed.length ? <section className={styles.listSection} aria-labelledby="video-list-heading"><h2 id="video-list-heading">{filter === 'all' ? '目的から動画を探す' : categoryLabel(filter as Video['category'])}</h2>
       <div className={styles.videoList}>{listed.map((video) => <article className={styles.row} id={`video-${video.id}`} key={video.id}>
         <VideoPlayer video={video} playing={playingId === video.id} onPlay={() => setPlayingId(video.id)} />
